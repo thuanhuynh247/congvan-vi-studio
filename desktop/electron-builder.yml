@@ -1,0 +1,54 @@
+# QUAN TRỌNG: asar TẮT (false) có chủ đích — server/index.mjs được Electron
+# spawn làm tiến trình "node" riêng (ELECTRON_RUN_AS_NODE=1) và cần require()
+# các gói npm thật (tesseract.js, tesseract.js-core ~44MB wasm) từ node_modules
+# nằm cạnh nó trên đĩa. Đóng gói trong .asar sẽ phức tạp hoá việc resolve
+# module cho tiến trình con này mà không có lợi ích tương xứng — ưu tiên chạy
+# đúng, dễ chẩn đoán hơn là nén gọn.
+appId: com.huynhanhthuan.congvanvistudio
+productName: Công Văn VI Studio
+copyright: Copyright © 2026 Huynh Anh Thuan
+asar: false
+directories:
+  output: release
+  buildResources: build
+files:
+  - electron/**/*
+  - server/**/*
+  - package.json
+  - node_modules/**/*
+  - "!node_modules/electron/**"
+  - "!node_modules/electron-builder/**"
+  - "!node_modules/.bin/**"
+  - "!node_modules/.cache/**"
+  - "!release/**"
+extraResources:
+  - from: app
+    to: ui
+  - from: vendor
+    to: vendor
+  - from: editions/standard.json
+    to: edition.json
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  artifactName: CongVan-VI-Studio-${version}-${arch}-setup.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Công Văn VI Studio
+  uninstallDisplayName: Công Văn VI Studio
+portable:
+  artifactName: CongVan-VI-Studio-${version}-${arch}-portable.${ext}
+publish:
+  provider: github
+  owner: thuanhuynh247
+  repo: congvan-vi-studio

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Công Văn VI Studio — Quản lý công văn đến, OCR tiếng Việt local</title>
+<meta name="description" content="Ứng dụng Windows miễn phí: OCR công văn tiếng Việt, trích xuất số hiệu/ngày/trích yếu, gắn tag tự động, lưu trữ và tìm kiếm — chạy 100% local, không gửi dữ liệu lên cloud." />
+<style>
+  :root { --bg:#0b0f14; --panel:#131a22; --border:#223042; --text:#e8eef5; --muted:#92a0b3; --accent:#3b82f6; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.6; }
+  .wrap { max-width:880px; margin:0 auto; padding:0 20px; }
+  header.hero { padding:72px 0 40px; text-align:center; border-bottom:1px solid var(--border); }
+  .badge { display:inline-block; background:rgba(59,130,246,.15); color:#93c5fd; padding:4px 12px; border-radius:999px; font-size:12px; margin-bottom:16px; }
+  h1 { font-size:32px; margin:0 0 14px; }
+  .tagline { color:var(--muted); font-size:17px; max-width:600px; margin:0 auto 28px; }
+  .cta-row { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .btn { display:inline-block; padding:12px 22px; border-radius:10px; text-decoration:none; font-weight:600; font-size:15px; }
+  .btn-primary { background:var(--accent); color:#fff; }
+  .btn-secondary { background:transparent; border:1px solid var(--border); color:var(--text); }
+  section { padding:48px 0; border-bottom:1px solid var(--border); }
+  h2 { font-size:22px; margin-bottom:8px; }
+  .lead { color:var(--muted); margin-bottom:28px; }
+  .features { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+  .feature { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; }
+  .feature h3 { margin:0 0 6px; font-size:15px; }
+  .feature p { margin:0; color:var(--muted); font-size:13.5px; }
+  .download-table { width:100%; border-collapse:collapse; margin-top:16px; }
+  .download-table td { padding:10px 0; border-bottom:1px solid var(--border); font-size:14px; }
+  .coffee { text-align:center; }
+  .eyebrow { color:#93c5fd; font-size:13px; margin:0 0 6px; }
+  .qr-img { border-radius:12px; border:1px solid var(--border); margin:18px 0; }
+  .bank-info { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; max-width:420px; margin:0 auto; text-align:left; }
+  .bank-info dt { color:var(--muted); font-size:12px; }
+  .bank-info dd { margin:0 0 12px; font-size:15px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .mono { font-family:"SF Mono",Consolas,monospace; }
+  .copy-btn { background:transparent; border:1px solid var(--border); color:var(--muted); border-radius:6px; padding:3px 8px; font-size:11px; cursor:pointer; }
+  .amounts { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:16px 0; }
+  .amount-pill { background:var(--panel); border:1px solid var(--border); border-radius:999px; padding:6px 16px; font-size:13px; cursor:pointer; color:var(--text); }
+  .amount-pill.active { border-color:var(--accent); color:#93c5fd; }
+  .qr-caption { color:var(--muted); font-size:12px; }
+  footer { padding:32px 0; text-align:center; color:var(--muted); font-size:13px; }
+  details summary { cursor:pointer; padding:12px 0; border-bottom:1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">v1.0 — Windows</span>
+    <h1>📄 Công Văn VI Studio</h1>
+    <p class="tagline">Quản lý công văn đến cho khối hành chính — OCR tiếng Việt, trích xuất số hiệu/ngày/trích yếu, gắn tag tự động, lưu trữ và tìm kiếm. Chạy 100% local trên máy, không gửi nội dung văn bản lên cloud nào.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/thuanhuynh247/congvan-vi-studio/releases/latest">⬇️ Tải bản cài đặt Windows</a>
+      <a class="btn btn-secondary" href="https://github.com/thuanhuynh247/congvan-vi-studio">Xem mã nguồn (MIT)</a>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Vì sao OCR công văn lại cần chạy local?</h2>
+    <p class="lead">Công văn hành chính thường có nội dung nội bộ, không nên đi qua máy chủ của bên thứ ba. Công Văn VI Studio dùng Tesseract.js (JS + WebAssembly) chạy ngay trong ứng dụng — cài một lần, dùng offline mãi mãi.</p>
+    <div class="features">
+      <div class="feature"><h3>🔎 OCR tiếng Việt offline</h3><p>Nhận dạng chữ in từ ảnh scan, không cần mạng sau khi cài.</p></div>
+      <div class="feature"><h3>🏷️ Trích xuất + gắn tag tự động</h3><p>Số hiệu, ngày ban hành, trích yếu, cơ quan ban hành, loại văn bản.</p></div>
+      <div class="feature"><h3>🔍 Tìm kiếm full-text</h3><p>Tra cứu theo nội dung, số hiệu, tag — có dấu hoặc không dấu.</p></div>
+      <div class="feature"><h3>🔒 Dữ liệu ở lại máy anh</h3><p>Không tài khoản, không cloud bắt buộc — database SQLite lưu tại máy.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Tải xuống</h2>
+    <p class="lead">Build tự động từ mã nguồn qua GitHub Actions mỗi khi có bản phát hành mới — luôn khớp đúng với mã nguồn công khai trên GitHub.</p>
+    <table class="download-table">
+      <tr><td>🪟 Windows — bản cài đặt (khuyến nghị)</td><td><a href="https://github.com/thuanhuynh247/congvan-vi-studio/releases/latest">CongVan-VI-Studio-setup.exe</a></td></tr>
+      <tr><td>🪟 Windows — bản portable (không cần cài)</td><td><a href="https://github.com/thuanhuynh247/congvan-vi-studio/releases/latest">CongVan-VI-Studio-portable.exe</a></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="coffee" id="ung-ho">
+  <div class="wrap">
+    <p class="eyebrow">Give me a coffee</p>
+    <h2>Mời mình một ly cà phê</h2>
+    <p class="lead">Công cụ miễn phí và sẽ tiếp tục miễn phí. Nếu nó giúp khối văn phòng của anh/chị bớt vài giờ gõ lại công văn bằng tay, một ly cà phê là lời cảm ơn mình rất trân trọng. Khoản ủng hộ dùng để duy trì và làm các phiên bản tiếp theo.</p>
+
+    <div class="amounts">
+      <button class="amount-pill active" data-amount="">Tùy tâm</button>
+      <button class="amount-pill" data-amount="30000">30.000đ</button>
+      <button class="amount-pill" data-amount="50000">50.000đ</button>
+      <button class="amount-pill" data-amount="100000">100.000đ</button>
+    </div>
+
+    <img class="qr-img" id="qr-img" width="220" height="220"
+         src="https://img.vietqr.io/image/970436-0161001623062-compact2.png?accountName=HUYNH%20ANH%20THUAN&addInfo=UNG%20HO%20CONGVAN"
+         alt="Mã VietQR chuyển khoản Vietcombank tới Huỳnh Anh Thuận, số tài khoản 0161001623062." />
+
+    <div class="bank-info">
+      <dl>
+        <div><dt>Ngân hàng</dt><dd>Vietcombank</dd></div>
+        <div><dt>Chủ tài khoản</dt><dd>HUỲNH ANH THUẬN</dd></div>
+        <div><dt>Số tài khoản</dt><dd><span class="mono">0161001623062</span><button class="copy-btn" data-copy="0161001623062">Sao chép</button></dd></div>
+        <div><dt>Nội dung</dt><dd><span class="mono">UNG HO CONGVAN</span><button class="copy-btn" data-copy="UNG HO CONGVAN">Sao chép</button></dd></div>
+      </dl>
+    </div>
+    <p class="qr-caption">Quét bằng app ngân hàng bất kỳ có hỗ trợ VietQR. Hoàn toàn tự nguyện.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Hỏi đáp</h2>
+    <details><summary>Có thật sự miễn phí không?</summary><p>Hoàn toàn miễn phí, mã nguồn mở theo giấy phép MIT. Ủng hộ cà phê (<a href="#ung-ho">ở trên</a>) là hoàn toàn tự nguyện.</p></details>
+    <details><summary>Dữ liệu công văn có bị gửi lên internet không?</summary><p>Không. OCR, trích xuất, lưu trữ và tìm kiếm chạy toàn bộ trên máy. Dữ liệu chỉ rời máy nếu anh/chị chủ động bật tính năng kết nối Gmail/Drive (tùy chọn, dùng tài khoản Google của chính anh/chị).</p></details>
+    <details><summary>Có hỗ trợ PDF scan trực tiếp không?</summary><p>Bản v1.0 nhận ảnh PNG/JPG scan trực tiếp. Hỗ trợ PDF nhiều trang sẽ có ở bản cập nhật kế tiếp — hiện tại xuất PDF ra ảnh trước khi nạp vào app.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Công Văn VI Studio — Huynh Anh Thuan © 2026 · <a href="https://github.com/thuanhuynh247/congvan-vi-studio">GitHub</a>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(btn.dataset.copy);
+      const old = btn.textContent;
+      btn.textContent = 'Đã chép!';
+      setTimeout(() => { btn.textContent = old; }, 1500);
+    });
+  });
+  document.querySelectorAll('.amount-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.amount-pill').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const amount = btn.dataset.amount;
+      const base = 'https://img.vietqr.io/image/970436-0161001623062-compact2.png?accountName=HUYNH%20ANH%20THUAN&addInfo=UNG%20HO%20CONGVAN';
+      document.getElementById('qr-img').src = amount ? `${base}&amount=${amount}` : base;
+    });
+  });
+</script>
+</body>
+</html>

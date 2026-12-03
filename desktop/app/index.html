@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Công Văn VI Studio</title>
+<link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>📄 Công Văn VI Studio</h1>
+    <nav>
+      <button data-tab="upload" class="tab-btn active">Tiếp nhận</button>
+      <button data-tab="search" class="tab-btn">Tra cứu</button>
+      <button data-tab="stats" class="tab-btn">Thống kê</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="tab-upload" class="tab active">
+      <div class="grid">
+        <div class="panel">
+          <h2>1. Nạp công văn đến</h2>
+          <input type="file" id="fileInput" accept=".png,.jpg,.jpeg" />
+          <div class="hint">Chấp nhận ảnh scan PNG/JPG. (Hỗ trợ PDF scan trực tiếp sẽ có ở bản cập nhật sau — hiện tại xuất PDF ra ảnh trước khi nạp.)</div>
+          <button id="runOcrBtn" class="btn-primary">▶️ Chạy OCR + Trích xuất + Gắn tag</button>
+          <div id="ocrStatus"></div>
+        </div>
+        <div class="panel" id="resultPanel" style="display:none">
+          <h2>2. Kết quả (sửa trước khi lưu)</h2>
+          <label>Số hiệu <input id="f_so_hieu" /></label>
+          <label>Loại văn bản <input id="f_loai_van_ban" /></label>
+          <label>Ngày ban hành <input id="f_ngay_ban_hanh" /></label>
+          <label>Cơ quan ban hành <input id="f_co_quan_ban_hanh" /></label>
+          <label>Trích yếu <input id="f_trich_yeu" /></label>
+          <label>Người ký <input id="f_nguoi_ky" /></label>
+          <label>Tags (phân cách bởi dấu phẩy) <input id="f_tags" /></label>
+          <details><summary>Xem toàn văn OCR</summary><textarea id="f_fulltext" rows="8" readonly></textarea></details>
+          <button id="saveBtn" class="btn-primary">💾 Lưu vào hệ thống</button>
+          <div id="saveStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-search" class="tab">
+      <input id="searchInput" placeholder="Tìm theo nội dung / số hiệu / trích yếu / tag..." />
+      <div id="searchResults"></div>
+    </section>
+
+    <section id="tab-stats" class="tab">
+      <div id="statsBox"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
