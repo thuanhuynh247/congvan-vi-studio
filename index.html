@@ -4,119 +4,335 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Công Văn VI Studio — Quản lý công văn đến, OCR tiếng Việt local</title>
-<meta name="description" content="Ứng dụng Windows miễn phí: OCR công văn tiếng Việt, trích xuất số hiệu/ngày/trích yếu, gắn tag tự động, lưu trữ và tìm kiếm — chạy 100% local, không gửi dữ liệu lên cloud." />
+<meta name="description" content="Ứng dụng Windows miễn phí: OCR công văn tiếng Việt, trích xuất số hiệu/ngày/trích yếu, gắn tag tự động, tự xếp cây thư mục, tìm kiếm — chạy 100% local, không gửi dữ liệu lên cloud." />
 <style>
-  :root { --bg:#0b0f14; --panel:#131a22; --border:#223042; --text:#e8eef5; --muted:#92a0b3; --accent:#3b82f6; }
+  :root {
+    --bg: #080c13; --bg-soft: #0c1320; --panel: #101828; --panel-2: #131e30;
+    --border: #1f2c40; --border-soft: #182234;
+    --text: #eef2f8; --muted: #8b9ab0; --muted-2: #5e6c82;
+    --blue: #3b6bff; --blue-2: #5b85ff; --navy: #0a1f5c;
+    --gold: #ffb020; --gold-ink: #3a2400;
+    --radius: 18px;
+  }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.6; }
-  .wrap { max-width:880px; margin:0 auto; padding:0 20px; }
-  header.hero { padding:72px 0 40px; text-align:center; border-bottom:1px solid var(--border); }
-  .badge { display:inline-block; background:rgba(59,130,246,.15); color:#93c5fd; padding:4px 12px; border-radius:999px; font-size:12px; margin-bottom:16px; }
-  h1 { font-size:32px; margin:0 0 14px; }
-  .tagline { color:var(--muted); font-size:17px; max-width:600px; margin:0 auto 28px; }
-  .cta-row { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
-  .btn { display:inline-block; padding:12px 22px; border-radius:10px; text-decoration:none; font-weight:600; font-size:15px; }
-  .btn-primary { background:var(--accent); color:#fff; }
-  .btn-secondary { background:transparent; border:1px solid var(--border); color:var(--text); }
-  section { padding:48px 0; border-bottom:1px solid var(--border); }
-  h2 { font-size:22px; margin-bottom:8px; }
-  .lead { color:var(--muted); margin-bottom:28px; }
-  .features { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
-  .feature { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; }
-  .feature h3 { margin:0 0 6px; font-size:15px; }
-  .feature p { margin:0; color:var(--muted); font-size:13.5px; }
-  .download-table { width:100%; border-collapse:collapse; margin-top:16px; }
-  .download-table td { padding:10px 0; border-bottom:1px solid var(--border); font-size:14px; }
-  .coffee { text-align:center; }
-  .eyebrow { color:#93c5fd; font-size:13px; margin:0 0 6px; }
-  .qr-img { border-radius:12px; border:1px solid var(--border); margin:18px 0; }
-  .bank-info { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; max-width:420px; margin:0 auto; text-align:left; }
-  .bank-info dt { color:var(--muted); font-size:12px; }
-  .bank-info dd { margin:0 0 12px; font-size:15px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .mono { font-family:"SF Mono",Consolas,monospace; }
-  .copy-btn { background:transparent; border:1px solid var(--border); color:var(--muted); border-radius:6px; padding:3px 8px; font-size:11px; cursor:pointer; }
-  .amounts { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:16px 0; }
-  .amount-pill { background:var(--panel); border:1px solid var(--border); border-radius:999px; padding:6px 16px; font-size:13px; cursor:pointer; color:var(--text); }
-  .amount-pill.active { border-color:var(--accent); color:#93c5fd; }
-  .qr-caption { color:var(--muted); font-size:12px; }
-  footer { padding:32px 0; text-align:center; color:var(--muted); font-size:13px; }
-  details summary { cursor:pointer; padding:12px 0; border-bottom:1px solid var(--border); }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  a { color: var(--blue-2); }
+
+  /* ---------- Nav ---------- */
+  nav.topbar {
+    position: sticky; top: 0; z-index: 50; backdrop-filter: blur(10px);
+    background: rgba(8,12,19,.78); border-bottom: 1px solid var(--border-soft);
+  }
+  nav.topbar .wrap { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; letter-spacing: -.01em; }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 9px; flex: none;
+    background: linear-gradient(135deg, var(--blue), #1d4fd8);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(59,107,255,.35);
+  }
+  .nav-links { display: flex; gap: 26px; font-size: 14px; color: var(--muted); }
+  .nav-links a { color: var(--muted); text-decoration: none; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--text); color: #0a0e16; font-weight: 700; font-size: 13.5px;
+    padding: 9px 18px; border-radius: 999px; text-decoration: none; white-space: nowrap;
+  }
+  @media (max-width: 720px) { .nav-links { display: none; } }
+
+  /* ---------- Hero ---------- */
+  header.hero {
+    position: relative; overflow: hidden; padding: 96px 0 72px;
+    background:
+      radial-gradient(900px 480px at 15% -10%, rgba(59,107,255,.28), transparent 60%),
+      radial-gradient(700px 400px at 100% 0%, rgba(255,176,32,.10), transparent 55%),
+      var(--bg);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .eyebrow-badge {
+    display: inline-flex; align-items: center; gap: 8px; background: rgba(59,107,255,.12);
+    color: #a9c0ff; border: 1px solid rgba(59,107,255,.3); padding: 7px 16px 7px 10px;
+    border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 26px;
+  }
+  .eyebrow-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.18); }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
+  @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+  h1.headline {
+    font-size: 48px; line-height: 1.12; letter-spacing: -.02em; font-weight: 800; margin: 0 0 20px;
+  }
+  h1.headline .accent { background: linear-gradient(90deg, #8fb0ff, #c9d8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-sub { color: var(--muted); font-size: 18px; max-width: 480px; margin: 0 0 32px; }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border-radius: 12px;
+    text-decoration: none; font-weight: 700; font-size: 15px; border: 1px solid transparent; transition: transform .15s ease, filter .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: linear-gradient(135deg, var(--blue), #1d4fd8); color: #fff; box-shadow: 0 10px 28px rgba(59,107,255,.35); }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-ghost { background: rgba(255,255,255,.03); border-color: var(--border); color: var(--text); }
+  .btn-ghost:hover { background: rgba(255,255,255,.06); }
+  .hero-meta { display: flex; gap: 22px; margin-top: 28px; color: var(--muted-2); font-size: 13px; flex-wrap: wrap; }
+  .hero-meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* mock app window */
+  .mockup { position: relative; }
+  .mockup-window {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 30px 70px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.02) inset;
+    transform: perspective(1200px) rotateY(-6deg) rotateX(2deg);
+  }
+  .mockup-titlebar { display: flex; align-items: center; gap: 7px; padding: 11px 14px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.015); }
+  .mockup-titlebar i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .mockup-titlebar i:nth-child(1) { background: #ff5f57; } .mockup-titlebar i:nth-child(2) { background: #febc2e; } .mockup-titlebar i:nth-child(3) { background: #28c840; }
+  .mockup-titlebar span { margin-left: 8px; font-size: 11.5px; color: var(--muted-2); }
+  .mockup-body { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .mock-row { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.025); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .mock-row .ic { width: 28px; height: 28px; border-radius: 8px; background: rgba(59,107,255,.16); flex: none; display: flex; align-items: center; justify-content: center; }
+  .mock-row .lines { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+  .mock-line { height: 7px; border-radius: 4px; background: rgba(255,255,255,.08); }
+  .mock-row.ok .ic { background: rgba(74,222,128,.18); }
+  .mock-badge { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(74,222,128,.15); color: #86efac; flex: none; }
+  .mock-folders { display: flex; gap: 8px; margin-top: 2px; }
+  .mock-chip { font-size: 10.5px; color: var(--muted); background: rgba(255,255,255,.04); border: 1px solid var(--border); padding: 4px 9px; border-radius: 7px; }
+
+  /* ---------- Sections ---------- */
+  section { padding: 96px 0; }
+  .section-border { border-top: 1px solid var(--border-soft); }
+  .kicker { color: var(--blue-2); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 10px; }
+  h2.h2 { font-size: 32px; letter-spacing: -.015em; margin: 0 0 14px; font-weight: 800; }
+  .lead { color: var(--muted); font-size: 17px; max-width: 620px; margin: 0 0 44px; }
+
+  .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 860px) { .feature-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .feature-grid { grid-template-columns: 1fr; } }
+  .feature {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px;
+    transition: border-color .2s ease, transform .2s ease;
+  }
+  .feature:hover { border-color: #2d3f5c; transform: translateY(-2px); }
+  .feature .ficon {
+    width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, rgba(59,107,255,.22), rgba(59,107,255,.06)); margin-bottom: 16px;
+  }
+  .feature h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+  .feature p { margin: 0; color: var(--muted); font-size: 14px; }
+  .feature.wide { grid-column: span 1; }
+
+  .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-top: 48px; }
+  @media (max-width: 720px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
+  .stat-cell { background: var(--panel); padding: 26px 20px; text-align: center; }
+  .stat-cell .num { font-size: 26px; font-weight: 800; color: #a9c0ff; }
+  .stat-cell .lbl { font-size: 12.5px; color: var(--muted-2); margin-top: 4px; }
+
+  .download-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  @media (max-width: 720px) { .download-grid { grid-template-columns: 1fr; } }
+  .dl-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; }
+  .dl-card .dl-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .dl-card h3 { margin: 0; font-size: 17px; }
+  .dl-tag { font-size: 11px; font-weight: 700; background: rgba(255,176,32,.14); color: var(--gold); padding: 3px 9px; border-radius: 999px; }
+  .dl-card p { color: var(--muted); font-size: 13.5px; margin: 0 0 20px; }
+  .dl-card .btn { width: 100%; justify-content: center; }
+
+  .coffee { text-align: center; background: linear-gradient(165deg, var(--navy), #0d1f55 60%, #122a6b); border-radius: 28px; padding: 64px 40px; margin: 0 24px; }
+  .coffee .wrap { max-width: 640px; padding: 0; }
+  .eyebrow { color: #a9c0ff; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 10px; }
+  .coffee h2 { color: #fff; }
+  .coffee .lead { color: #d7e3ff; margin-left: auto; margin-right: auto; }
+  .amounts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0 24px; }
+  .amount-pill { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 8px 18px; font-size: 13px; cursor: pointer; color: #fff; font-weight: 600; }
+  .amount-pill.active { border-color: var(--gold); background: rgba(255,176,32,.16); color: #ffd58a; }
+  .qr-img { border-radius: 14px; margin: 4px 0 24px; background: #fff; padding: 8px; }
+  .bank-info { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 16px; padding: 20px; max-width: 420px; margin: 0 auto; text-align: left; }
+  .bank-info dt { color: #a9c0ff; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; }
+  .bank-info dd { margin: 0 0 14px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #fff; }
+  .bank-info dd:last-child { margin-bottom: 0; }
+  .mono { font-family: "SF Mono", Consolas, monospace; }
+  .copy-btn { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); color: #fff; border-radius: 6px; padding: 4px 10px; font-size: 11px; cursor: pointer; }
+  .qr-caption { color: #9fb2d9; font-size: 12.5px; margin-top: 18px; }
+
+  .faq-item { border-bottom: 1px solid var(--border-soft); }
+  .faq-item summary { cursor: pointer; padding: 20px 0; font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; list-style: none; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: '+'; color: var(--muted); font-size: 22px; font-weight: 400; transition: transform .2s ease; }
+  .faq-item[open] summary::after { transform: rotate(45deg); }
+  .faq-item p { margin: 0 0 20px; color: var(--muted); font-size: 14.5px; max-width: 680px; }
+
+  footer { padding: 40px 0; text-align: center; color: var(--muted-2); font-size: 13px; border-top: 1px solid var(--border-soft); }
+  footer a { color: var(--muted); }
+
+  [data-reveal] { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  [data-reveal].in { opacity: 1; transform: none; }
 </style>
 </head>
 <body>
 
-<header class="hero">
+<nav class="topbar">
   <div class="wrap">
-    <span class="badge">v1.0 — Windows</span>
-    <h1>📄 Công Văn VI Studio</h1>
-    <p class="tagline">Quản lý công văn đến cho khối hành chính — OCR tiếng Việt, trích xuất số hiệu/ngày/trích yếu, gắn tag tự động, lưu trữ và tìm kiếm. Chạy 100% local trên máy, không gửi nội dung văn bản lên cloud nào.</p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="https://github.com/thuanhuynh247/congvan-vi-studio/releases/latest">⬇️ Tải bản cài đặt Windows</a>
-      <a class="btn btn-secondary" href="https://github.com/thuanhuynh247/congvan-vi-studio">Xem mã nguồn (MIT)</a>
+    <div class="brand">
+      <span class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 2h9l5 5v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Z" stroke="#fff" stroke-width="1.6"/><path d="M8 12h8M8 16h8M8 8h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span>
+      Công Văn VI Studio
+    </div>
+    <div class="nav-links">
+      <a href="#tinh-nang">Tính năng</a>
+      <a href="#tai-xuong">Tải xuống</a>
+      <a href="#ung-ho">Ủng hộ</a>
+      <a href="#faq">Hỏi đáp</a>
+    </div>
+    <a class="nav-cta" href="https://github.com/thuanhuynh247/congvan-vi-studio/releases/latest">Tải miễn phí</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow-badge"><span class="dot"></span> Đang hoạt động · v1.0 cho Windows</div>
+      <h1 class="headline">Công văn đến, <span class="accent">xử lý xong trong vài giây</span> — không gõ lại bằng tay.</h1>
+      <p class="hero-sub">OCR tiếng Việt, trích số hiệu &amp; ngày tháng, gắn tag, tự xếp cây thư mục và tìm kiếm tức thì — toàn bộ chạy ngay trên máy anh/chị, không cloud, không tài khoản.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/thuanhuynh247/congvan-vi-studio/releases/latest">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3v13m0 0 5-5m-5 5-5-5M4 21h16" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Tải bản cài đặt Windows
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/thuanhuynh247/congvan-vi-studio">Xem mã nguồn (MIT)</a>
+      </div>
+      <div class="hero-meta">
+        <span>🔒 100% local</span>
+        <span>🆓 Miễn phí mãi mãi</span>
+        <span>⚡ Cài 1 lần, dùng offline</span>
+      </div>
+    </div>
+    <div class="mockup" data-reveal>
+      <div class="mockup-window">
+        <div class="mockup-titlebar"><i></i><i></i><i></i><span>Công Văn VI Studio</span></div>
+        <div class="mockup-body">
+          <div class="mock-row ok">
+            <div class="ic">🔎</div>
+            <div class="lines"><div class="mock-line" style="width:70%"></div><div class="mock-line" style="width:40%"></div></div>
+            <div class="mock-badge">OCR xong · 1.8s</div>
+          </div>
+          <div class="mock-row">
+            <div class="ic">🏷️</div>
+            <div class="lines"><div class="mock-line" style="width:85%"></div><div class="mock-line" style="width:55%"></div></div>
+          </div>
+          <div class="mock-row">
+            <div class="ic">📂</div>
+            <div class="lines"><div class="mock-line" style="width:60%"></div><div class="mock-line" style="width:75%"></div></div>
+          </div>
+          <div class="mock-folders">
+            <span class="mock-chip">📅 2026</span>
+            <span class="mock-chip">🗂️ 04_CongVan</span>
+            <span class="mock-chip">🏢 Ban Kiểm soát</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </header>
 
-<section>
+<section id="tinh-nang" data-reveal>
   <div class="wrap">
-    <h2>Vì sao OCR công văn lại cần chạy local?</h2>
-    <p class="lead">Công văn hành chính thường có nội dung nội bộ, không nên đi qua máy chủ của bên thứ ba. Công Văn VI Studio dùng Tesseract.js (JS + WebAssembly) chạy ngay trong ứng dụng — cài một lần, dùng offline mãi mãi.</p>
-    <div class="features">
-      <div class="feature"><h3>🔎 OCR tiếng Việt offline</h3><p>Nhận dạng chữ in từ ảnh scan, không cần mạng sau khi cài.</p></div>
-      <div class="feature"><h3>🏷️ Trích xuất + gắn tag tự động</h3><p>Số hiệu, ngày ban hành, trích yếu, cơ quan ban hành, loại văn bản.</p></div>
-      <div class="feature"><h3>📂 Tự xếp cây thư mục 3 tầng</h3><p>Năm → Loại việc → Đơn vị, đặt tên chuẩn [YYYY-MM-DD]_[SốHiệu] — không bao giờ dồn chung 1 chỗ rồi lạc file.</p></div>
-      <div class="feature"><h3>🔍 Tìm kiếm full-text</h3><p>Tra cứu theo nội dung, số hiệu, tag — có dấu hoặc không dấu.</p></div>
-      <div class="feature"><h3>🔒 Dữ liệu ở lại máy anh</h3><p>Không tài khoản, không cloud bắt buộc — database SQLite lưu tại máy.</p></div>
+    <p class="kicker">Vì sao OCR công văn cần chạy local</p>
+    <h2 class="h2">Mọi thứ anh/chị cần, không gì thừa</h2>
+    <p class="lead">Công văn hành chính thường có nội dung nội bộ, không có lý do gì phải đẩy lên máy chủ bên thứ ba. Công Văn VI Studio dùng Tesseract.js chạy ngay trong ứng dụng — cài một lần, dùng offline mãi mãi.</p>
+    <div class="feature-grid">
+      <div class="feature"><div class="ficon">🔎</div><h3>OCR tiếng Việt offline</h3><p>Nhận dạng chữ in từ ảnh scan ngay trên máy, không cần mạng sau khi cài.</p></div>
+      <div class="feature"><div class="ficon">🏷️</div><h3>Trích xuất + gắn tag tự động</h3><p>Số hiệu, ngày ban hành, trích yếu, cơ quan ban hành, loại văn bản.</p></div>
+      <div class="feature"><div class="ficon">📂</div><h3>Tự xếp cây thư mục 3 tầng</h3><p>Năm → Loại việc → Đơn vị, đặt tên chuẩn <span class="mono" style="font-size:12.5px">[YYYY-MM-DD]_[SốHiệu]</span> — không bao giờ lạc file.</p></div>
+      <div class="feature"><div class="ficon">🔍</div><h3>Tìm kiếm full-text tức thì</h3><p>Tra cứu theo nội dung, số hiệu hoặc tag — có dấu hay không dấu đều ra.</p></div>
+      <div class="feature"><div class="ficon">🔒</div><h3>Dữ liệu ở lại máy anh/chị</h3><p>Database SQLite lưu local, không tài khoản, không cloud bắt buộc.</p></div>
+      <div class="feature"><div class="ficon">🧩</div><h3>Mã nguồn mở (MIT)</h3><p>Tự do dùng, tùy biến, đóng góp — build tự động qua GitHub Actions.</p></div>
+    </div>
+
+    <div class="stat-strip">
+      <div class="stat-cell"><div class="num">0đ</div><div class="lbl">Chi phí sử dụng</div></div>
+      <div class="stat-cell"><div class="num">1 lần</div><div class="lbl">Cài đặt, dùng mãi mãi</div></div>
+      <div class="stat-cell"><div class="num">0</div><div class="lbl">Dòng dữ liệu rời máy</div></div>
+      <div class="stat-cell"><div class="num">MIT</div><div class="lbl">Giấy phép mã nguồn mở</div></div>
     </div>
   </div>
 </section>
 
-<section>
+<section id="tai-xuong" class="section-border" data-reveal>
   <div class="wrap">
-    <h2>Tải xuống</h2>
-    <p class="lead">Build tự động từ mã nguồn qua GitHub Actions mỗi khi có bản phát hành mới — luôn khớp đúng với mã nguồn công khai trên GitHub.</p>
-    <table class="download-table">
-      <tr><td>🪟 Windows — bản cài đặt (khuyến nghị)</td><td><a href="https://github.com/thuanhuynh247/congvan-vi-studio/releases/latest">CongVan-VI-Studio-setup.exe</a></td></tr>
-      <tr><td>🪟 Windows — bản portable (không cần cài)</td><td><a href="https://github.com/thuanhuynh247/congvan-vi-studio/releases/latest">CongVan-VI-Studio-portable.exe</a></td></tr>
-    </table>
+    <p class="kicker">Tải xuống</p>
+    <h2 class="h2">Build thẳng từ mã nguồn công khai</h2>
+    <p class="lead">Mỗi bản phát hành được GitHub Actions build tự động trên Windows runner — luôn khớp đúng với mã nguồn trên GitHub, không qua trung gian nào.</p>
+    <div class="download-grid">
+      <div class="dl-card">
+        <div class="dl-top"><h3>🪟 Bản cài đặt (khuyến nghị)</h3><span class="dl-tag">SETUP.EXE</span></div>
+        <p>Trình cài đặt chuẩn Windows — tạo shortcut, gỡ cài đặt dễ dàng qua Control Panel.</p>
+        <a class="btn btn-primary" href="https://github.com/thuanhuynh247/congvan-vi-studio/releases/latest">Tải bản cài đặt</a>
+      </div>
+      <div class="dl-card">
+        <div class="dl-top"><h3>🪟 Bản portable</h3><span class="dl-tag">NO INSTALL</span></div>
+        <p>Chạy thẳng không cần cài — phù hợp máy công vụ hạn chế quyền cài phần mềm.</p>
+        <a class="btn btn-ghost" href="https://github.com/thuanhuynh247/congvan-vi-studio/releases/latest">Tải bản portable</a>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="coffee" id="ung-ho">
-  <div class="wrap">
-    <p class="eyebrow">Give me a coffee</p>
-    <h2>Mời mình một ly cà phê</h2>
-    <p class="lead">Công cụ miễn phí và sẽ tiếp tục miễn phí. Nếu nó giúp khối văn phòng của anh/chị bớt vài giờ gõ lại công văn bằng tay, một ly cà phê là lời cảm ơn mình rất trân trọng. Khoản ủng hộ dùng để duy trì và làm các phiên bản tiếp theo.</p>
+<section class="section-border" data-reveal>
+  <div class="coffee" id="ung-ho">
+    <div class="wrap">
+      <p class="eyebrow">Give me a coffee</p>
+      <h2 class="h2">Mời mình một ly cà phê</h2>
+      <p class="lead">Công cụ miễn phí và sẽ tiếp tục miễn phí. Nếu nó giúp khối văn phòng của anh/chị bớt vài giờ gõ lại công văn bằng tay, một ly cà phê là lời cảm ơn mình rất trân trọng.</p>
 
-    <div class="amounts">
-      <button class="amount-pill active" data-amount="">Tùy tâm</button>
-      <button class="amount-pill" data-amount="30000">30.000đ</button>
-      <button class="amount-pill" data-amount="50000">50.000đ</button>
-      <button class="amount-pill" data-amount="100000">100.000đ</button>
+      <div class="amounts">
+        <button class="amount-pill active" data-amount="">Tùy tâm</button>
+        <button class="amount-pill" data-amount="30000">30.000đ</button>
+        <button class="amount-pill" data-amount="50000">50.000đ</button>
+        <button class="amount-pill" data-amount="100000">100.000đ</button>
+      </div>
+
+      <img class="qr-img" id="qr-img" width="200" height="200"
+           src="https://img.vietqr.io/image/970436-0161001623062-compact2.png?accountName=HUYNH%20ANH%20THUAN&addInfo=UNG%20HO%20CONGVAN"
+           alt="Mã VietQR chuyển khoản Vietcombank tới Huỳnh Anh Thuận, số tài khoản 0161001623062." />
+
+      <div class="bank-info">
+        <dl>
+          <div><dt>Ngân hàng</dt><dd>Vietcombank</dd></div>
+          <div><dt>Chủ tài khoản</dt><dd>HUỲNH ANH THUẬN</dd></div>
+          <div><dt>Số tài khoản</dt><dd><span class="mono">0161001623062</span><button class="copy-btn" data-copy="0161001623062">Sao chép</button></dd></div>
+          <div><dt>Nội dung</dt><dd><span class="mono">UNG HO CONGVAN</span><button class="copy-btn" data-copy="UNG HO CONGVAN">Sao chép</button></dd></div>
+        </dl>
+      </div>
+      <p class="qr-caption">Quét bằng app ngân hàng bất kỳ có hỗ trợ VietQR. Hoàn toàn tự nguyện.</p>
     </div>
-
-    <img class="qr-img" id="qr-img" width="220" height="220"
-         src="https://img.vietqr.io/image/970436-0161001623062-compact2.png?accountName=HUYNH%20ANH%20THUAN&addInfo=UNG%20HO%20CONGVAN"
-         alt="Mã VietQR chuyển khoản Vietcombank tới Huỳnh Anh Thuận, số tài khoản 0161001623062." />
-
-    <div class="bank-info">
-      <dl>
-        <div><dt>Ngân hàng</dt><dd>Vietcombank</dd></div>
-        <div><dt>Chủ tài khoản</dt><dd>HUỲNH ANH THUẬN</dd></div>
-        <div><dt>Số tài khoản</dt><dd><span class="mono">0161001623062</span><button class="copy-btn" data-copy="0161001623062">Sao chép</button></dd></div>
-        <div><dt>Nội dung</dt><dd><span class="mono">UNG HO CONGVAN</span><button class="copy-btn" data-copy="UNG HO CONGVAN">Sao chép</button></dd></div>
-      </dl>
-    </div>
-    <p class="qr-caption">Quét bằng app ngân hàng bất kỳ có hỗ trợ VietQR. Hoàn toàn tự nguyện.</p>
   </div>
 </section>
 
-<section>
+<section id="faq" class="section-border" data-reveal>
   <div class="wrap">
-    <h2>Hỏi đáp</h2>
-    <details><summary>Có thật sự miễn phí không?</summary><p>Hoàn toàn miễn phí, mã nguồn mở theo giấy phép MIT. Ủng hộ cà phê (<a href="#ung-ho">ở trên</a>) là hoàn toàn tự nguyện.</p></details>
-    <details><summary>Dữ liệu công văn có bị gửi lên internet không?</summary><p>Không. OCR, trích xuất, lưu trữ và tìm kiếm chạy toàn bộ trên máy. Dữ liệu chỉ rời máy nếu anh/chị chủ động bật tính năng kết nối Gmail/Drive (tùy chọn, dùng tài khoản Google của chính anh/chị).</p></details>
-    <details><summary>Có hỗ trợ PDF scan trực tiếp không?</summary><p>Bản v1.0 nhận ảnh PNG/JPG scan trực tiếp. Hỗ trợ PDF nhiều trang sẽ có ở bản cập nhật kế tiếp — hiện tại xuất PDF ra ảnh trước khi nạp vào app.</p></details>
+    <p class="kicker">Hỏi đáp</p>
+    <h2 class="h2">Những câu hay được hỏi</h2>
+    <details class="faq-item" open>
+      <summary>Có thật sự miễn phí không?</summary>
+      <p>Hoàn toàn miễn phí, mã nguồn mở theo giấy phép MIT. Ủng hộ cà phê (<a href="#ung-ho">ở trên</a>) là hoàn toàn tự nguyện.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Dữ liệu công văn có bị gửi lên internet không?</summary>
+      <p>Không. OCR, trích xuất, xếp thư mục, lưu trữ và tìm kiếm chạy toàn bộ trên máy. Dữ liệu chỉ rời máy nếu anh/chị chủ động bật tính năng kết nối Gmail/Drive (tùy chọn, dùng tài khoản Google của chính anh/chị).</p>
+    </details>
+    <details class="faq-item">
+      <summary>File được xếp thư mục như thế nào?</summary>
+      <p>Tự động theo 3 tầng: Năm ban hành → Loại việc (Công văn, Quyết định, Nghị quyết...) → Đơn vị/cơ quan ban hành, kèm tên file chuẩn <span class="mono" style="font-size:13px">[YYYY-MM-DD]_[SốHiệu]</span> — gõ vào ô tìm kiếm là ra ngay, không cần nhớ đã lưu ở đâu.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Có hỗ trợ PDF scan trực tiếp không?</summary>
+      <p>Bản v1.0 nhận ảnh PNG/JPG scan trực tiếp. Hỗ trợ PDF nhiều trang sẽ có ở bản cập nhật kế tiếp — hiện tại xuất PDF ra ảnh trước khi nạp vào app.</p>
+    </details>
   </div>
 </section>
 
@@ -144,6 +360,14 @@
       document.getElementById('qr-img').src = amount ? `${base}&amount=${amount}` : base;
     });
   });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+  } else {
+    document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('in'));
+  }
 </script>
 </body>
 </html>
