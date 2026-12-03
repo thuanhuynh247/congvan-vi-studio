@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS documents (
   tags TEXT,
   nguon TEXT,
   drive_file_id TEXT,
+  file_path TEXT,
   created_at TEXT DEFAULT (datetime('now', 'localtime'))
 );
 
@@ -61,11 +62,11 @@ export function getDb(dbPath) {
 
 const n = (v) => (v === undefined ? null : v); // node:sqlite không bind được undefined
 
-export function insertDocument(db, { filename, ocrText, fields = {}, tags = [], nguon = 'upload', driveFileId = null }) {
+export function insertDocument(db, { filename, ocrText, fields = {}, tags = [], nguon = 'upload', driveFileId = null, filePath = null }) {
   const stmt = db.prepare(`INSERT INTO documents
     (filename, ocr_text, so_hieu, loai_van_ban, ngay_ban_hanh, co_quan_ban_hanh,
-     trich_yeu, noi_nhan, nguoi_ky, tags, nguon, drive_file_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+     trich_yeu, noi_nhan, nguoi_ky, tags, nguon, drive_file_id, file_path)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   const info = stmt.run(
     n(filename),
     n(ocrText),
@@ -79,6 +80,7 @@ export function insertDocument(db, { filename, ocrText, fields = {}, tags = [], 
     JSON.stringify(tags || []),
     n(nguon),
     n(driveFileId),
+    n(filePath),
   );
   return Number(info.lastInsertRowid);
 }
@@ -118,6 +120,21 @@ export function allTags(db) {
   const set = new Set();
   for (const r of rows) JSON.parse(r.tags || '[]').forEach((t) => set.add(t));
   return [...set].sort();
+}
+
+/** Cây thư mục Năm → Loại việc → Đơn vị, suy từ file_path đã lưu, cho tab "Duyệt theo thư mục". */
+export function folderTree(db) {
+  const rows = db.prepare('SELECT file_path FROM documents WHERE file_path IS NOT NULL').all();
+  const tree = {};
+  for (const { file_path: fp } of rows) {
+    const parts = fp.split('/'); // vanban/<nam>/<loai>/<donvi>/<file>
+    if (parts.length < 5) continue;
+    const [, nam, loai, donvi] = parts;
+    tree[nam] ??= {};
+    tree[nam][loai] ??= {};
+    tree[nam][loai][donvi] = (tree[nam][loai][donvi] || 0) + 1;
+  }
+  return tree;
 }
 
 export function stats(db) {

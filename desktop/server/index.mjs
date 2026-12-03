@@ -13,7 +13,8 @@ import { randomUUID } from 'node:crypto';
 import { ocrImage } from './ocr.mjs';
 import { extractFields } from './extractor.mjs';
 import { autoTags } from './tagger.mjs';
-import { getDb, insertDocument, searchDocuments, allTags, stats } from './db.mjs';
+import { buildDestination } from './foldering.mjs';
+import { getDb, insertDocument, searchDocuments, allTags, stats, folderTree } from './db.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -118,14 +119,30 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/documents' && req.method === 'POST') {
       const body = await readBody(req);
       const payload = JSON.parse(body.toString('utf8'));
+      const fields = payload.fields || {};
+
+      // "Tra cứu 5 giây": xếp file vào cây thư mục 3 tầng Năm/Loại việc/Đơn vị
+      // + đặt tên chuẩn [YYYY-MM-DD]_[SoHieu], thay vì dồn hết vào 1 thư mục.
+      let filePath = null;
+      const originalExt = path.extname(payload.filename || '') || '.png';
+      const dest = buildDestination(fields, originalExt);
+      const absDestDir = path.join(DATA_DIR, ...dest.folderSegments);
+      const absDestPath = path.join(absDestDir, dest.fileName);
+      if (payload.savedPath && fs.existsSync(payload.savedPath)) {
+        fs.mkdirSync(absDestDir, { recursive: true });
+        fs.copyFileSync(payload.savedPath, absDestPath);
+        filePath = dest.relativePath;
+      }
+
       const id = insertDocument(db, {
         filename: payload.filename,
         ocrText: payload.text,
-        fields: payload.fields || {},
+        fields,
         tags: payload.tags || [],
         nguon: payload.nguon || 'upload',
+        filePath,
       });
-      return sendJson(res, 200, { ok: true, id });
+      return sendJson(res, 200, { ok: true, id, filePath });
     }
 
     if (url.pathname === '/api/documents' && req.method === 'GET') {
@@ -140,6 +157,10 @@ const server = http.createServer(async (req, res) => {
 
     if (url.pathname === '/api/stats' && req.method === 'GET') {
       return sendJson(res, 200, { ok: true, ...stats(db) });
+    }
+
+    if (url.pathname === '/api/folders' && req.method === 'GET') {
+      return sendJson(res, 200, { ok: true, tree: folderTree(db) });
     }
 
     // static UI

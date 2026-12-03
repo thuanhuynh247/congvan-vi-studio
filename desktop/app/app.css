@@ -87,3 +87,15 @@ input[type="text"], input:not([type="file"]), textarea {
 }
 .status-ok { color: #4ade80; margin-top: 10px; }
 .status-err { color: #f87171; margin-top: 10px; }
+code {
+  background: #0c1117;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 12px;
+  color: #93c5fd;
+}
+#folderTree details { margin: 6px 0; }
+#folderTree summary { cursor: pointer; font-size: 14px; padding: 4px 0; }
+#folderTree ul { list-style: none; padding-left: 0; font-size: 13px; color: var(--muted); }
+#folderTree li { padding: 3px 0; }

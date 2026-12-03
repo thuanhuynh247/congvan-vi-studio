@@ -1,9 +1,11 @@
 # Công Văn VI Studio
 
 Ứng dụng Windows (.exe) quản lý công văn đến cho khối hành chính: OCR
-tiếng Việt, trích xuất số hiệu/ngày/trích yếu, gắn tag tự động, lưu trữ +
-tìm kiếm full-text — chạy **100% local**, không gửi nội dung văn bản lên
-cloud nào.
+tiếng Việt, trích xuất số hiệu/ngày/trích yếu, gắn tag tự động, **tự xếp
+vào cây thư mục 3 tầng Năm/Loại việc/Đơn vị + đặt tên file chuẩn
+`[YYYY-MM-DD]_[SốHiệu]`** ("tra cứu 5 giây" — không bao giờ dồn chung 1
+thư mục rồi lạc file), lưu trữ + tìm kiếm full-text — chạy **100% local**,
+không gửi nội dung văn bản lên cloud nào.
 
 Kiến trúc dựng theo đúng pattern đã dùng ở
 [pdf-layout-vi](https://github.com/thuanhuynh247/pdf-layout-vi) và
@@ -41,11 +43,12 @@ congvan-vi-studio/
     │   ├── ocr.mjs             # Tesseract.js
     │   ├── extractor.mjs       # Trích xuất số hiệu/ngày/trích yếu...
     │   ├── tagger.mjs          # Gắn tag tự động
+    │   ├── foldering.mjs       # "Tra cứu 5 giây": cây thư mục 3 tầng + tên file chuẩn
     │   └── db.mjs              # node:sqlite (built-in Node 22+) + FTS5
     ├── app/                   # Frontend tĩnh (vanilla JS)
     ├── vendor/tessdata/        # vie.traineddata + eng.traineddata (offline)
     ├── editions/standard.json
-    └── test/server.test.mjs   # Unit test extractor + tagger
+    └── test/server.test.mjs   # Unit test extractor + tagger + foldering
 ```
 
 ## Phát triển local

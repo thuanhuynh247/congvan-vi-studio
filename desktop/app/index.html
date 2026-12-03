@@ -23,6 +23,7 @@
           <h2>1. Nạp công văn đến</h2>
           <input type="file" id="fileInput" accept=".png,.jpg,.jpeg" />
           <div class="hint">Chấp nhận ảnh scan PNG/JPG. (Hỗ trợ PDF scan trực tiếp sẽ có ở bản cập nhật sau — hiện tại xuất PDF ra ảnh trước khi nạp.)</div>
+          <div class="hint">📂 Khi lưu, file tự động xếp vào cây thư mục <code>Năm / Loại việc / Đơn vị</code> và đặt tên chuẩn <code>[YYYY-MM-DD]_[SốHiệu]</code> — không bao giờ dồn chung 1 thư mục.</div>
           <button id="runOcrBtn" class="btn-primary">▶️ Chạy OCR + Trích xuất + Gắn tag</button>
           <div id="ocrStatus"></div>
         </div>
@@ -49,6 +50,9 @@
 
     <section id="tab-stats" class="tab">
       <div id="statsBox"></div>
+      <h2>📂 Tra cứu 5 giây — Cây thư mục Năm / Loại việc / Đơn vị</h2>
+      <div class="hint">Mỗi công văn lưu vào hệ thống được tự động xếp vào đúng ngăn, không dồn chung 1 thư mục.</div>
+      <div id="folderTree"></div>
     </section>
   </main>
 
